@@ -1,0 +1,17 @@
+[
+  {"id":101,"nombre":"Croquetón","especie":"Dragón","edad":235,"motivoRechazo":"Estornuda fuego cuando se emociona"},
+  {"id":102,"nombre":"Lunita","especie":"Hombre lobo","edad":34,"motivoRechazo":"Aúlla canciones de reguetón durante la luna llena"},
+  {"id":103,"nombre":"Sábanas","especie":"Fantasma","edad":120,"motivoRechazo":"Tiene miedo a la oscuridad"},
+  {"id":104,"nombre":"Venditas","especie":"Momia","edad":1800,"motivoRechazo":"Se desenrolla al estornudar"},
+  {"id":105,"nombre":"Brócoli","especie":"Zombi","edad":76,"motivoRechazo":"Solo quiere comer ensaladas"},
+  {"id":106,"nombre":"Chapotín","especie":"Monstruo marino","edad":92,"motivoRechazo":"Tiene miedo al agua"},
+  {"id":107,"nombre":"Colmillitos","especie":"Vampiro","edad":310,"motivoRechazo":"Se desmaya al ver sangre"},
+  {"id":108,"nombre":"Pelusón","especie":"Yeti","edad":58,"motivoRechazo":"No soporta el frío"},
+  {"id":109,"nombre":"Chispas","especie":"Demonio","edad":450,"motivoRechazo":"Apaga todas las velas de cumpleaños"},
+  {"id":110,"nombre":"Ojeritas","especie":"Bruja","edad":143,"motivoRechazo":"Convierte el café en sopa sin querer"},
+  {"id":111,"nombre":"Tentaculín","especie":"Kraken","edad":620,"motivoRechazo":"Abraza a todo el mundo con ocho brazos"},
+  {"id":112,"nombre":"Burbujas","especie":"Slime","edad":12,"motivoRechazo":"Deja charcos de gelatina por toda la casa"},
+  {"id":113,"nombre":"Pestañitas","especie":"Cíclope","edad":41,"motivoRechazo":"Tarda horas en ponerse una lentilla"},
+  {"id":114,"nombre":"Gruñón","especie":"Trol","edad":87,"motivoRechazo":"Discute con los puentes antes de cruzarlos"},
+  {"id":115,"nombre":"Mordisquitos","especie":"Gárgola","edad":560,"motivoRechazo":"Se queda inmóvil cada vez que oye una cámara"}
+]
