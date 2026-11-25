@@ -15,6 +15,22 @@ public class Monstruo {
         this.motivoRechazo = motivoRechazo;
     }
 
+    public int getEdad() {
+        return this.edad;
+    }
+
+    public String getMotivoRechazo() {
+        return this.motivoRechazo;
+    }
+
+    public String getEspecie() {
+        return this.especie;
+    }
+
+    public String getNombre() {
+        return this.nombre;
+    }
+
     public int getId() {
         return this.id;
     }
