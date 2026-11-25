@@ -49,7 +49,7 @@ public class RefugioMain {
                 case REG_MONS -> System.out.println("yay");
                 case VER_TODOS_MONS -> gm.mostrarTodos();
                 case BUSCAR_ID_MONS -> gm.mostrarMonstruoPorID(sc);
-                case MOD_MONS -> System.out.println("yay");
+                case MOD_MONS -> gm.modificarMonstruo(sc);
                 case ADOPTAR_MONS -> System.out.println("yay");
                 case SALIR -> System.out.println("Saliendo...");
             }
