@@ -18,6 +18,9 @@
 # Logs
 *.log
 
+# Archivo json
+*.json
+
 # Build directories
 target/
 build/
