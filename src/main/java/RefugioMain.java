@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public class RefugioMain {
     private final Scanner sc = new Scanner(System.in);
-    private GestorMonstruos gm = new GestorMonstruos();
+    private final GestorMonstruos gm = new GestorMonstruos();
 
     /**
      * Menú principal de la aplicación.
