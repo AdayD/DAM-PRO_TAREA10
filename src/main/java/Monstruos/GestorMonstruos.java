@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.lang.reflect.Type;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 import com.google.gson.reflect.TypeToken;
 
@@ -52,7 +53,7 @@ public class GestorMonstruos {
      * @param sc Scanner para pedir input
      * @return ID
      */
-    public int inputOpcionID(Scanner sc) {
+    public int inputUsuarioID(Scanner sc) {
         int id = -1;
 
         do {
@@ -100,7 +101,7 @@ public class GestorMonstruos {
      * @param sc Scanner utilizado para que el usuario introduzca el ID.
      */
     public void mostrarMonstruoPorID (Scanner sc) {
-        int id = inputOpcionID(sc);
+        int id = inputUsuarioID(sc);
 
         if (id >= 0) {
             Monstruo m = conseguirMonstruoPorID(id);
@@ -111,6 +112,29 @@ public class GestorMonstruos {
                 System.out.println("\n[!] No han habido coincidencias!\n");
             }
         }
+    }
+
+    /**
+     * Pide retorna y comprueba el texto del usuario modificándolo para que la primera letra sea mayúscula.
+     * Comprueba que el input sea de más de 3 carácteres.
+     * @param sc Scanner para el input
+     * @return String con el nombre y la primera letra mayúscula
+     */
+    private String inputUsuarioTexto(Scanner sc) {
+        StringBuilder nombre = new StringBuilder();
+
+        do {
+            if (!nombre.isEmpty()) {
+                System.out.println("Debe de tener más de 3 letras");
+            }
+
+            nombre.append(sc.nextLine().toLowerCase());
+
+        } while(!Pattern.matches("[a-z]{3,}",nombre.toString()));
+
+        nombre.replace(0,1,Character.toString(nombre.charAt(0)).toUpperCase()); // El primer carácter a mayúscula
+
+        return nombre.toString();
     }
 
     private void menuModMonstruo(Scanner sc, Monstruo monstruo) {
@@ -145,30 +169,73 @@ public class GestorMonstruos {
             }
 
             switch (opcion) {
+
                 case OP_ID -> {
                     System.out.println("\nID: " + monstruo.getId() + "\n");
-                    System.out.print("Introduce un nuevo ID: ");
+                    System.out.print("# Introduce un nuevo ID: ");
 
                     try {
-                        monstruo.setId(Integer.parseInt(sc.nextLine()));
+                        int id = Integer.parseInt(sc.nextLine());
+
+                        if (conseguirMonstruoPorID(id) == null) { // Para comprobar que no haya otro monstruo con el mismo id
+                            monstruo.setId(id);
+                        } else {
+                            System.out.println("\n[!] Ya existe un registro con ese código!\n");
+                        }
+
                     } catch (NumberFormatException e) {
-                        System.out.println("\n [!] Introduce un ID numérico!\n");
+                        System.out.println("\n[!] Introduce un ID numérico!\n");
                     }
 
                     System.out.println("\nNuevo ID: " + monstruo.getId());
 
                 }
-                case OP_NOMBRE -> System.out.println("B");
-                case OP_ESPECIE -> System.out.println("C");
-                case OP_EDAD -> System.out.println("D");
-                case OP_RECHAZO -> System.out.println("E");
+
+                case OP_NOMBRE -> {
+                    System.out.println("\nNombre:" + monstruo.getNombre() + "\n");
+                    System.out.print("#Introduce un nuevo nombre: ");
+
+                    monstruo.setNombre(inputUsuarioTexto(sc));
+
+                    System.out.println("\nNuevo nombre: " + monstruo.getNombre() + "\n");
+                }
+
+                case OP_ESPECIE -> {
+                    System.out.println("\nEspecie: " + monstruo.getEspecie() + "\n");
+                    System.out.print("#Introduce la nueva especie: ");
+
+                    monstruo.setEspecie(inputUsuarioTexto(sc));
+
+                    System.out.println("\nNueva especie: " + monstruo.getEspecie() + "\n");
+                }
+
+                case OP_EDAD -> {
+                    System.out.println("\nEdad: " + monstruo.getEdad() + "\n");
+                    System.out.print("# Introduce la nueva edad: ");
+
+                    try {
+                        int edad = Integer.parseInt(sc.nextLine());
+                        monstruo.setEdad(edad);
+                    } catch (NumberFormatException e) {
+                        System.out.println("\n[!] Introduzca un valor numérico\n");
+                    }
+                }
+
+                case OP_RECHAZO -> {
+                    System.out.println("\nMotivo de rechazo: " + monstruo.getMotivoRechazo() + "\n");
+                    System.out.print("# Introduce el nuevo motivo: ");
+
+                    monstruo.setMotivoRechazo(inputUsuarioTexto(sc));
+
+                    System.out.println("\nNuevo motivo: " + monstruo.getMotivoRechazo() + "\n");
+                }
             }
 
         } while (opcion < SALIR || opcion > OP_RECHAZO);
     }
 
     public void modificarMonstruo (Scanner sc) {
-        int id = inputOpcionID(sc);
+        int id = inputUsuarioID(sc);
 
         if (id >= 0) {
             Monstruo m = conseguirMonstruoPorID(id);
