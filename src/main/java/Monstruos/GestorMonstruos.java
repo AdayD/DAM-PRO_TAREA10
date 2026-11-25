@@ -1,9 +1,12 @@
 package Monstruos;
 
+import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.lang.reflect.Type;
+import java.util.Scanner;
 
 import com.google.gson.reflect.TypeToken;
 
@@ -46,4 +49,50 @@ public class GestorMonstruos {
         }
     }
 
+    private Monstruo conseguirMonstruoPorID(int id) {
+        if (!listaMonstruos.isEmpty()) {
+            int cont = 0;
+            Monstruo coincidencia = null;
+            Monstruo recorrido = listaMonstruos.getFirst();
+
+            while ((cont < listaMonstruos.size()) && recorrido.getId() != id) {
+                recorrido = listaMonstruos.get(cont);
+                cont++;
+            }
+
+            if (recorrido.getId() == id) {
+                coincidencia = recorrido;
+            }
+
+            return coincidencia;
+        } else {
+            System.out.println("\n[!]La lista está vacía!\n");
+            return null;
+        }
+    }
+
+    public void mostrarMonstruoPorID (Scanner sc) {
+        int id = -1;
+
+        do {
+            System.out.print("\n# Introduzca un ID: ");
+            try {
+                id = Integer.parseInt(sc.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("\n[!] Introduzca un id númerico!.\n");
+            }
+        } while (id < 0);
+
+
+        if (id >= 0) {
+            Monstruo m = conseguirMonstruoPorID(id);
+            if (m != null) {
+                System.out.println("\n--- Monstruo seleccionado ----\n");
+                System.out.println(m);
+            } else {
+                System.out.println("\n[!] No han habido coincidencias!\n");
+            }
+
+        }
+    }
 }

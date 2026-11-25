@@ -48,7 +48,7 @@ public class RefugioMain {
             switch (opcion) {
                 case REG_MONS -> System.out.println("yay");
                 case VER_TODOS_MONS -> gm.mostrarTodos();
-                case BUSCAR_ID_MONS -> System.out.println("yay");
+                case BUSCAR_ID_MONS -> gm.mostrarMonstruoPorID(sc);
                 case MOD_MONS -> System.out.println("yay");
                 case ADOPTAR_MONS -> System.out.println("yay");
                 case SALIR -> System.out.println("Saliendo...");
@@ -62,7 +62,7 @@ public class RefugioMain {
         try {
             gm.setListaMonstruos();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("\n[!] El archivo [monstruos.json] no existe!\n");
         }
 
         menu();

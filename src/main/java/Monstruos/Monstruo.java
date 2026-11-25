@@ -7,10 +7,6 @@ public class Monstruo {
     private int edad;
     private String motivoRechazo;
 
-    public String getNombre () {
-        return this.nombre;
-    }
-
     public Monstruo (int id, String nombre, String especie, int edad, String motivoRechazo) {
         this.id = id;
         this.nombre = nombre;
@@ -19,11 +15,46 @@ public class Monstruo {
         this.motivoRechazo = motivoRechazo;
     }
 
+    public int getId() {
+        return this.id;
+    }
+
+    public void setNombre (String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setEspecie (String especie) {
+        this.especie = especie;
+    }
+
+    public void setEdad (int edad) {
+        this.edad = edad;
+    }
+
+    public void setMotivoRechazo (String motivo) {
+        this.motivoRechazo = motivo;
+    }
+
+    /**
+     * Información más compacta
+     * @return String con nombre e ID.
+     */
+    public String getInfoCompacta() {
+        return "\nNombre: " + this.nombre +
+                "\nID: " + this.id;
+    }
+
+    /**
+     * Override de toString
+     * @return String con la información completa: ID, nombre, especie, edad y motivo de rechazo
+     */
     @Override
     public String toString() {
         return "ID:" + this.id +
-                "\nNombre:" + this.nombre +
-                "\nEspecie:" + this.especie +
-                "\nEdad:" + this.edad;
+                "\nNombre: " + this.nombre +
+                "\nEspecie: " + this.especie +
+                "\nEdad: " + this.edad +
+                "\nMotivo de rechazo: " + this.motivoRechazo;
     }
+
 }
