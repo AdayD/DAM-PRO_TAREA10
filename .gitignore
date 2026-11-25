@@ -8,3 +8,42 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+
+# Java compiled files
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs
+*.log
+
+# Build directories
+target/
+build/
+out/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.swp
+*.bak
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Java crash logs
+hs_err_pid*
+replay_pid*
