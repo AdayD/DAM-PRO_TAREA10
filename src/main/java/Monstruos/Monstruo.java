@@ -18,4 +18,12 @@ public class Monstruo {
         this.edad = edad;
         this.motivoRechazo = motivoRechazo;
     }
+
+    @Override
+    public String toString() {
+        return "ID:" + this.id +
+                "\nNombre:" + this.nombre +
+                "\nEspecie:" + this.especie +
+                "\nEdad:" + this.edad;
+    }
 }

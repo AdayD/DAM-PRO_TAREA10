@@ -47,13 +47,7 @@ public class RefugioMain {
 
             switch (opcion) {
                 case REG_MONS -> System.out.println("yay");
-                case VER_TODOS_MONS -> {
-                    try {
-                        gm.leerJSON();
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
+                case VER_TODOS_MONS -> gm.mostrarTodos();
                 case BUSCAR_ID_MONS -> System.out.println("yay");
                 case MOD_MONS -> System.out.println("yay");
                 case ADOPTAR_MONS -> System.out.println("yay");
@@ -61,10 +55,16 @@ public class RefugioMain {
             }
 
         } while (opcion != 0);
-
     }
 
     void main () {
+
+        try {
+            gm.setListaMonstruos();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
         menu();
     }
 }

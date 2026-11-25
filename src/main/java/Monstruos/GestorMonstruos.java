@@ -14,25 +14,36 @@ public class GestorMonstruos {
     private Gson gson = new Gson();
     private final String NOMBRE_ARCHIVO = "monstruos.json";
 
-    public ArrayList<Monstruo> getListaMonstruos() {
-        return listaMonstruos;
-    }
-
-    public void leerJSON() throws IOException {
+    /**
+     * Obtiene un ArrayList de monstruos desde el archivo JSON
+     * @throws IOException Cuando no se puede encontrar el archivo
+     */
+    public void setListaMonstruos() throws IOException {
         Type tipoLista = new TypeToken<ArrayList<Monstruo>>(){}.getType(); // ????? Copiado de del PDF -> PAG 127 "permite representar el tipo completo de la colección que queremos recuperar"
 
         try (FileReader fr = new FileReader(NOMBRE_ARCHIVO)) {
-            ArrayList<Monstruo> monstruos = gson.fromJson(fr,tipoLista);
+            listaMonstruos = gson.fromJson(fr,tipoLista);
+        }
+    }
 
-            if (monstruos != null) {
-                for (Monstruo m : monstruos) {
-                    System.out.println(m.getNombre());
+    /**
+     * Muestra todos los registros almacenados en el ArrayList listaMonstruos
+     * En caso de estar vacío muestra un mensaje
+     */
+    public void mostrarTodos() {
+        if (listaMonstruos != null) {
+            if (listaMonstruos.isEmpty()) {
+                System.out.println("\n[!] No se encuentran registros.\n");
+            } else {
+                for (Monstruo m : listaMonstruos) {
+                    System.out.println("----- Monstruo -----");
+                    System.out.println(m);
+                    System.out.println("--------------------");
                 }
             }
-        } catch (IOException e) {
-            System.out.println("Explotó");
+        } else {
+            System.out.println("\n[!] Ha habido un error! No se puede conseguir la lista de Monstruos.\n");
         }
-
     }
 
 }
