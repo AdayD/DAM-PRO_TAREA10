@@ -46,12 +46,12 @@ public class RefugioMain {
             }
 
             switch (opcion) {
-                case REG_MONS -> System.out.println("yay");
+                case REG_MONS -> gm.menuRegistrarMonstruo(sc);
                 case VER_TODOS_MONS -> gm.mostrarTodos();
                 case BUSCAR_ID_MONS -> gm.mostrarMonstruoPorID(sc);
                 case MOD_MONS -> gm.modificarMonstruo(sc);
                 case ADOPTAR_MONS -> System.out.println("yay");
-                case SALIR -> System.out.println("Saliendo...");
+                case SALIR -> System.out.println("\nSaliendo...");
             }
 
         } while (opcion != 0);
