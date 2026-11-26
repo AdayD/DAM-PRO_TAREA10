@@ -1,6 +1,7 @@
 package Monstruos;
 
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.lang.reflect.Type;
@@ -15,6 +16,58 @@ public class GestorMonstruos {
     private ArrayList<Monstruo> listaMonstruos = new ArrayList<>();
     private final Gson gson = new Gson();
     private final String NOMBRE_ARCHIVO = "monstruos.json";
+
+    private void guardarCambios () {
+        try (FileWriter fw = new FileWriter(NOMBRE_ARCHIVO)) {
+            System.out.println("\n[!] Guardando cambios...\n");
+            gson.toJson(listaMonstruos,fw);
+        } catch (RuntimeException | IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Pide retorna y comprueba el texto del usuario modificándolo para que la primera letra sea mayúscula.
+     * Comprueba que el input sea de más de 3 carácteres.
+     * @param sc Scanner para el input
+     * @return String con el nombre y la primera letra mayúscula
+     */
+    private String inputUsuarioTexto(Scanner sc) {
+        StringBuilder nombre = new StringBuilder();
+
+        do {
+            if (!nombre.isEmpty()) {
+                System.out.println("Debe de tener más de 3 letras");
+            }
+            System.out.print("# Introduce: ");
+            nombre.append(sc.nextLine().toLowerCase());
+
+        } while(!Pattern.matches("[a-z ]{3,}",nombre.toString()));
+
+        nombre.replace(0,1,Character.toString(nombre.charAt(0)).toUpperCase()); // El primer carácter a mayúscula
+
+        return nombre.toString();
+    }
+
+    /**
+     * Utilizado para pedir input de números
+     * @param sc Scanner para pedir input
+     * @return int del ID seleccionado
+     */
+    public int inputUsuarioID(Scanner sc) {
+        int id = -1;
+
+        do {
+            System.out.print("# Introduce: ");
+            try {
+                id = Integer.parseInt(sc.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("\n[!] Introduzca un id númerico!.\n");
+            }
+        } while (id < 0);
+
+        return id;
+    }
 
     /**
      * Obtiene un ArrayList de monstruos desde el archivo JSON
@@ -49,26 +102,6 @@ public class GestorMonstruos {
     }
 
     /**
-     * Utilizado para pedir input de números
-     * @param sc Scanner para pedir input
-     * @return ID
-     */
-    public int inputUsuarioID(Scanner sc) {
-        int id = -1;
-
-        do {
-            System.out.print("\n# Introduzca un ID: ");
-            try {
-                id = Integer.parseInt(sc.nextLine());
-            } catch (NumberFormatException e) {
-                System.out.println("\n[!] Introduzca un id númerico!.\n");
-            }
-        } while (id < 0);
-
-        return id;
-    }
-
-    /**
      * Recorre el ArrayList de Monstruos y para al obtener una coincidencia
      * @param id Integer utilizado para comparar con los id de la lista
      * @return Null si no existe coincidencia, Objeto Monstruo en caso de encontrar
@@ -79,7 +112,7 @@ public class GestorMonstruos {
             Monstruo coincidencia = null;
             Monstruo recorrido = listaMonstruos.getFirst();
 
-            while ((cont < listaMonstruos.size()) && recorrido.getId() != id) {
+            while (cont < listaMonstruos.size() && recorrido.getId() != id) {
                 recorrido = listaMonstruos.get(cont);
                 cont++;
             }
@@ -101,6 +134,7 @@ public class GestorMonstruos {
      * @param sc Scanner utilizado para que el usuario introduzca el ID.
      */
     public void mostrarMonstruoPorID (Scanner sc) {
+        System.out.println("\nID");
         int id = inputUsuarioID(sc);
 
         if (id >= 0) {
@@ -115,28 +149,58 @@ public class GestorMonstruos {
     }
 
     /**
-     * Pide retorna y comprueba el texto del usuario modificándolo para que la primera letra sea mayúscula.
-     * Comprueba que el input sea de más de 3 carácteres.
-     * @param sc Scanner para el input
-     * @return String con el nombre y la primera letra mayúscula
+     * Menú utilizado para registrar un monstruo en el menú principal
+     * @param sc Scanner
      */
-    private String inputUsuarioTexto(Scanner sc) {
-        StringBuilder nombre = new StringBuilder();
+    public void menuRegistrarMonstruo(Scanner sc) {
+        System.out.println("\n--- Registrar un monstruo ---\n");
 
-        do {
-            if (!nombre.isEmpty()) {
-                System.out.println("Debe de tener más de 3 letras");
-            }
+        System.out.println("\nNombre (Cancel|cancel para cancelar)");
+        String nombre = inputUsuarioTexto(sc);
 
-            nombre.append(sc.nextLine().toLowerCase());
+        if (!Pattern.matches("^Cancel",nombre)) {
+            int id = 0;
 
-        } while(!Pattern.matches("[a-z]{3,}",nombre.toString()));
+            do {
+                System.out.println("\nID");
 
-        nombre.replace(0,1,Character.toString(nombre.charAt(0)).toUpperCase()); // El primer carácter a mayúscula
+                //  Sin sc.nextLine el do while se hace dos veces
+                //sc.nextLine(); // Hay algun break line escapado por alguna parte, hay que poner un nextline para consumirlo
 
-        return nombre.toString();
+                id = inputUsuarioID(sc);
+                boolean yaExiste = conseguirMonstruoPorID(id) != null;
+
+                if (yaExiste) {
+                    System.out.println("\n[!] El ID ya existe!\n");
+                }
+
+
+            } while (conseguirMonstruoPorID(id) != null);
+
+            System.out.println("\nEdad");
+            int edad = inputUsuarioID(sc);
+
+            System.out.println("\nEspecie");
+            String especie = inputUsuarioTexto(sc);
+
+            System.out.println("\nMotivo de rechazo");
+            String motivo = inputUsuarioTexto(sc);
+
+            listaMonstruos.add(new Monstruo(id,nombre,especie,edad,motivo));
+
+            guardarCambios();
+        } else {
+            System.out.println("\n[!] Cancelando\n");
+        }
     }
 
+    /**
+     *  Menú para modificarMonstruo, se encarga de mostrar la información,
+     *  realizar las comprobaciones y modificar el monstruo seleccionado.
+     *
+     * @param sc Scanner
+     * @param monstruo Objeto monstruo a modificar
+     */
     private void menuModMonstruo(Scanner sc, Monstruo monstruo) {
         System.out.println(monstruo.getInfoCompacta());
 
@@ -145,7 +209,7 @@ public class GestorMonstruos {
         final int OP_ESPECIE = 3;
         final int OP_EDAD = 4;
         final int OP_RECHAZO = 5;
-        final int SALIR = 0;
+        final int OP_GUARDAR = 6;
 
         int opcion = -1;
 
@@ -157,6 +221,7 @@ public class GestorMonstruos {
                     3.- Especie
                     4.- Edad
                     5.- Motivo Rechazo
+                    6.- Guardar cambios
                     0.- Salir
                     """);
 
@@ -193,8 +258,7 @@ public class GestorMonstruos {
 
                 case OP_NOMBRE -> {
                     System.out.println("\nNombre:" + monstruo.getNombre() + "\n");
-                    System.out.print("#Introduce un nuevo nombre: ");
-
+                    System.out.println("Nuevo nombre");
                     monstruo.setNombre(inputUsuarioTexto(sc));
 
                     System.out.println("\nNuevo nombre: " + monstruo.getNombre() + "\n");
@@ -229,12 +293,30 @@ public class GestorMonstruos {
 
                     System.out.println("\nNuevo motivo: " + monstruo.getMotivoRechazo() + "\n");
                 }
+
+                case OP_GUARDAR -> {
+                    System.out.println("\n[!] ¿Desea guardar los cambios? (Ss/Nn)\n");
+                    System.out.print("# Selecciona: ");
+
+                    char confirmar = sc.nextLine().toLowerCase().charAt(0);
+
+                    if (confirmar == 's') {
+                        guardarCambios();
+                    }
+
+                }
             }
 
-        } while (opcion < SALIR || opcion > OP_RECHAZO);
+        } while (opcion != 0);
     }
 
+    /**
+     * Clase principal para la modificación del monstruo
+     * Utiliza menuModMonstruo para menú y gestión
+     * @param sc Scanner para Input
+     */
     public void modificarMonstruo (Scanner sc) {
+        System.out.println("\nID");
         int id = inputUsuarioID(sc);
 
         if (id >= 0) {
