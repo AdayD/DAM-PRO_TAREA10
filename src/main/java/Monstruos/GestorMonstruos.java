@@ -159,7 +159,7 @@ public class GestorMonstruos {
         String nombre = inputUsuarioTexto(sc);
 
         if (!Pattern.matches("^Cancel",nombre)) {
-            int id = 0;
+            int id;
 
             do {
                 System.out.println("\nID");
