@@ -2,6 +2,7 @@ import Monstruos.GestorMonstruos;
 
 import java.io.IOException;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 public class RefugioMain {
     private final Scanner sc = new Scanner(System.in);
@@ -13,7 +14,7 @@ public class RefugioMain {
      *
      */
     void menu () {
-        int opcion = -1;
+        int opcion = - 1;
 
         final int REG_MONS = 1;
         final int VER_TODOS_MONS = 2;
@@ -39,11 +40,12 @@ public class RefugioMain {
                 opcion = Integer.parseInt(sc.nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("\n[!] Introduzca números!\n");
-            } finally {
-                if (opcion < 0 || opcion > 5) {
-                    System.out.println("\n[!] Opción no válida.\n");
-                }
             }
+
+            if (opcion != -1) {
+                System.out.println("\n[!] Opción no válida.\n");
+            }
+
 
             switch (opcion) {
                 case REG_MONS -> gm.menuRegistrarMonstruo(sc);
@@ -58,11 +60,11 @@ public class RefugioMain {
     }
 
     void main () {
-
         try {
             gm.setListaMonstruos();
         } catch (IOException e) {
-            System.out.println("\n[!] El archivo [monstruos.json] no existe!\n");
+            System.out.println("\n[!] El archivo [monstruos.json] no existe!");
+            System.out.println("Puede realizar sus cambios y una vez guardados sera creado\n");
         }
 
         menu();
