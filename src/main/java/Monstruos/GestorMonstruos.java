@@ -8,6 +8,7 @@ import java.lang.reflect.Type;
 import java.util.Scanner;
 import java.util.regex.Pattern;
 
+import com.google.gson.JsonIOException;
 import com.google.gson.reflect.TypeToken;
 
 import com.google.gson.Gson;
@@ -17,44 +18,49 @@ public class GestorMonstruos {
     private final Gson gson = new Gson();
     private final String NOMBRE_ARCHIVO = "monstruos.json";
 
+    /**
+     * Guarda el arraylist actual en el fichero monstruos.json
+     * Sobreescribe el archivo
+     * Al sobreescribir el contenido queda en una linea
+     */
     private void guardarCambios () {
         try (FileWriter fw = new FileWriter(NOMBRE_ARCHIVO)) {
             System.out.println("\n[!] Guardando cambios...\n");
             gson.toJson(listaMonstruos,fw);
-        } catch (RuntimeException | IOException e) {
-            throw new RuntimeException(e);
+        } catch (IOException e) {
+            System.out.println("\n[!] Ooops, ha habido un error!\n");
         }
     }
 
     /**
-     * Pide retorna y comprueba el texto del usuario modificándolo para que la primera letra sea mayúscula.
-     * Comprueba que el input sea de más de 3 carácteres.
+     * Pide retorna y comprueba el texto del usuario modificandolo para que la primera letra sea mayuscula.
+     * Comprueba que el input sea de mas de 3 caracteres.
      * @param sc Scanner para el input
-     * @return String con el nombre y la primera letra mayúscula
+     * @return String con el nombre y la primera letra mayuscula
      */
     private String inputUsuarioTexto(Scanner sc) {
         StringBuilder nombre = new StringBuilder();
 
         do {
             if (!nombre.isEmpty()) {
-                System.out.println("Debe de tener más de 3 letras");
+                System.out.println("Debe de tener mas de 3 letras");
             }
             System.out.print("# Introduce: ");
             nombre.append(sc.nextLine().toLowerCase());
 
         } while(!Pattern.matches("[a-z ]{3,}",nombre.toString()));
 
-        nombre.replace(0,1,Character.toString(nombre.charAt(0)).toUpperCase()); // El primer carácter a mayúscula
+        nombre.replace(0,1,Character.toString(nombre.charAt(0)).toUpperCase()); // El primer caracter a mayuscula
 
         return nombre.toString();
     }
 
     /**
-     * Utilizado para pedir input de números
+     * Utilizado para pedir input de numeros
      * @param sc Scanner para pedir input
      * @return int del ID seleccionado
      */
-    public int inputUsuarioID(Scanner sc) {
+    public int inputUsuarioNumeros(Scanner sc) {
         int id = -1;
 
         do {
@@ -62,7 +68,7 @@ public class GestorMonstruos {
             try {
                 id = Integer.parseInt(sc.nextLine());
             } catch (NumberFormatException e) {
-                System.out.println("\n[!] Introduzca un id númerico!.\n");
+                System.out.println("\n[!] Introduzca un valor numerico!\n");
             }
         } while (id < 0);
 
@@ -74,16 +80,24 @@ public class GestorMonstruos {
      * @throws IOException Cuando no se puede encontrar el archivo
      */
     public void setListaMonstruos() throws IOException {
-        Type tipoLista = new TypeToken<ArrayList<Monstruo>>(){}.getType(); // ????? Copiado de del PDF -> PAG 127 "permite representar el tipo completo de la colección que queremos recuperar"
+        // Guarda en una variable de tipo Type (utilizada para almacenar tipos de datos)
+        // un nuevo token con las caracteristicas del arraylist de tipo monstruo
+        // guardando asi sus atributos para ser comparados en el formato al leer con gson
+
+        Type tipoLista = new TypeToken<ArrayList<Monstruo>>(){}.getType();
 
         try (FileReader fr = new FileReader(NOMBRE_ARCHIVO)) {
+            // GSON acepta como argumentos el lector (fr) y el tipo de dato que tiene que leer (tipolista)
             listaMonstruos = gson.fromJson(fr,tipoLista);
+
+        } catch (JsonIOException e) {
+            throw new RuntimeException(e);
         }
     }
 
     /**
      * Muestra todos los registros almacenados en el ArrayList listaMonstruos
-     * En caso de estar vacío muestra un mensaje
+     * En caso de estar vacio muestra un mensaje
      */
     public void mostrarTodos() {
         if (listaMonstruos != null) {
@@ -124,20 +138,19 @@ public class GestorMonstruos {
             return coincidencia;
 
         } else {
-            System.out.println("\n[!]La lista está vacía!\n");
             return null;
         }
     }
 
     /**
-     * Utiliza conseguirMonstruoPorID para obtener la información de un monstruo por código.
+     * Utiliza conseguirMonstruoPorID para obtener la informacion de un monstruo por codigo.
      * @param sc Scanner utilizado para que el usuario introduzca el ID.
      */
     public void mostrarMonstruoPorID (Scanner sc) {
         System.out.println("\nID");
-        int id = inputUsuarioID(sc);
+        int id = inputUsuarioNumeros(sc);
 
-        if (id >= 0) {
+        if (!listaMonstruos.isEmpty()) {
             Monstruo m = conseguirMonstruoPorID(id);
             if (m != null) {
                 System.out.println("\n--- Monstruo seleccionado ----\n");
@@ -145,11 +158,13 @@ public class GestorMonstruos {
             } else {
                 System.out.println("\n[!] No han habido coincidencias!\n");
             }
+        } else {
+            System.out.println("\n[!] La lista esta vacia\n");
         }
     }
 
     /**
-     * Menú utilizado para registrar un monstruo en el menú principal
+     * Menu utilizado para registrar un monstruo en el menu principal
      * @param sc Scanner
      */
     public void menuRegistrarMonstruo(Scanner sc) {
@@ -158,16 +173,13 @@ public class GestorMonstruos {
         System.out.println("\nNombre (Cancel|cancel para cancelar)");
         String nombre = inputUsuarioTexto(sc);
 
-        if (!Pattern.matches("^Cancel",nombre)) {
+        if (!Pattern.matches("^cancel",nombre.toLowerCase())) {
             int id;
 
             do {
                 System.out.println("\nID");
 
-                //  Sin sc.nextLine el do while se hace dos veces
-                //sc.nextLine(); // Hay algun break line escapado por alguna parte, hay que poner un nextline para consumirlo
-
-                id = inputUsuarioID(sc);
+                id = inputUsuarioNumeros(sc);
                 boolean yaExiste = conseguirMonstruoPorID(id) != null;
 
                 if (yaExiste) {
@@ -178,7 +190,7 @@ public class GestorMonstruos {
             } while (conseguirMonstruoPorID(id) != null);
 
             System.out.println("\nEdad");
-            int edad = inputUsuarioID(sc);
+            int edad = inputUsuarioNumeros(sc);
 
             System.out.println("\nEspecie");
             String especie = inputUsuarioTexto(sc);
@@ -195,7 +207,7 @@ public class GestorMonstruos {
     }
 
     /**
-     *  Menú para modificarMonstruo, se encarga de mostrar la información,
+     *  Menu para modificarMonstruo, se encarga de mostrar la informacion,
      *  realizar las comprobaciones y modificar el monstruo seleccionado.
      *
      * @param sc Scanner
@@ -210,8 +222,7 @@ public class GestorMonstruos {
         final int OP_EDAD = 4;
         final int OP_RECHAZO = 5;
         final int OP_GUARDAR = 6;
-
-        int opcion = -1;
+        int opcion;
 
         do {
             System.out.println("""
@@ -225,31 +236,20 @@ public class GestorMonstruos {
                     0.- Salir
                     """);
 
-            System.out.print("# Selecciona una opción: ");
-
-            try {
-                opcion = Integer.parseInt(sc.nextLine());
-            } catch (NumberFormatException e) {
-                System.out.println("\n[!] La opción debe ser numérica\n");
-            }
+            opcion = inputUsuarioNumeros(sc);
 
             switch (opcion) {
 
                 case OP_ID -> {
                     System.out.println("\nID: " + monstruo.getId() + "\n");
-                    System.out.print("# Introduce un nuevo ID: ");
+                    System.out.println("Nuevo ID");
 
-                    try {
-                        int id = Integer.parseInt(sc.nextLine());
+                    int id = inputUsuarioNumeros(sc);
 
-                        if (conseguirMonstruoPorID(id) == null) { // Para comprobar que no haya otro monstruo con el mismo id
-                            monstruo.setId(id);
-                        } else {
-                            System.out.println("\n[!] Ya existe un registro con ese código!\n");
-                        }
-
-                    } catch (NumberFormatException e) {
-                        System.out.println("\n[!] Introduce un ID numérico!\n");
+                    if (conseguirMonstruoPorID(id) == null) { // Para comprobar que no haya otro monstruo con el mismo id
+                        monstruo.setId(id);
+                    } else {
+                        System.out.println("\n[!] Ya existe un registro con ese codigo!\n");
                     }
 
                     System.out.println("\nNuevo ID: " + monstruo.getId());
@@ -266,7 +266,7 @@ public class GestorMonstruos {
 
                 case OP_ESPECIE -> {
                     System.out.println("\nEspecie: " + monstruo.getEspecie() + "\n");
-                    System.out.print("#Introduce la nueva especie: ");
+                    System.out.println("Nueva especie");
 
                     monstruo.setEspecie(inputUsuarioTexto(sc));
 
@@ -275,19 +275,16 @@ public class GestorMonstruos {
 
                 case OP_EDAD -> {
                     System.out.println("\nEdad: " + monstruo.getEdad() + "\n");
-                    System.out.print("# Introduce la nueva edad: ");
+                    System.out.println("Nueva edad");
 
-                    try {
-                        int edad = Integer.parseInt(sc.nextLine());
-                        monstruo.setEdad(edad);
-                    } catch (NumberFormatException e) {
-                        System.out.println("\n[!] Introduzca un valor numérico\n");
-                    }
+                    monstruo.setEdad(inputUsuarioNumeros(sc));
+
+                    System.out.println("\nNueva edad: " + monstruo.getEdad() + "\n");
                 }
 
                 case OP_RECHAZO -> {
                     System.out.println("\nMotivo de rechazo: " + monstruo.getMotivoRechazo() + "\n");
-                    System.out.print("# Introduce el nuevo motivo: ");
+                    System.out.println("Nuevo motivo de rechazo");
 
                     monstruo.setMotivoRechazo(inputUsuarioTexto(sc));
 
@@ -311,23 +308,26 @@ public class GestorMonstruos {
     }
 
     /**
-     * Clase principal para la modificación del monstruo
-     * Utiliza menuModMonstruo para menú y gestión
+     * Clase principal para la modificacion del monstruo
+     * Utiliza menuModMonstruo para menu y gestion
      * @param sc Scanner para Input
      */
     public void modificarMonstruo (Scanner sc) {
-        System.out.println("\nID");
-        int id = inputUsuarioID(sc);
+        if (!listaMonstruos.isEmpty()) {
+            System.out.println("\nID");
+            int id = inputUsuarioNumeros(sc);
 
-        if (id >= 0) {
-            Monstruo m = conseguirMonstruoPorID(id);
+            if (id >= 0) {
+                Monstruo m = conseguirMonstruoPorID(id);
 
-            if (m != null) {
-                menuModMonstruo(sc,m);
-            } else {
-                System.out.println("\n[!] No se ha encontrado el monstruo!\n");
+                if (m != null) {
+                    menuModMonstruo(sc,m);
+                } else {
+                    System.out.println("\n[!] No se ha encontrado el monstruo!\n");
+                }
             }
-
+        } else {
+            System.out.println("\n[!] La lista esta vacia!\n");
         }
     }
 
