@@ -1,11 +1,13 @@
 package Monstruos;
 
+import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.lang.reflect.Type;
 import java.util.Scanner;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.google.gson.JsonIOException;
@@ -82,20 +84,62 @@ public class GestorMonstruos {
     }
 
     /**
+     * Comprueba la sintaxis del archivo y hago un intento por corregirlo
+     * Utilizados recursos web:
+     * baeldung.com/java-indexes-regex-pattern-matches
+     * regex101.com/r/xIVLd0/1
+     * @throws IOException Si no se encuentra el archivo
+     */
+    private void comprobarSintaxis () throws IOException {
+        try (BufferedReader br = new BufferedReader(new FileReader(NOMBRE_ARCHIVO))) {
+
+            String line;
+            StringBuilder sb = new StringBuilder();
+
+            while ((line = br.readLine()) != null) {
+                sb.append(line);
+            }
+
+            // https://regex101.com/r/xIVLd0/1
+            Pattern pattern = Pattern.compile("(\\{(\"id\":\\d+,)(\"nombre\":\"[\\w á-ú]+\",)(\"especie\":\"[\\w á-ú]+\",)(\"edad\":\\d+,)(\"motivoRechazo\":\"[\\w á-ú]+\"},?))"); // .-.
+            Matcher matcher = pattern.matcher(sb.toString());
+
+            while (matcher.find()) {
+                System.out.println(matcher.group());
+            }
+
+            //System.out.println(sb.toString());
+        }
+    }
+
+    /**
      * Obtiene un ArrayList de monstruos desde el archivo JSON
      * @throws IOException Cuando no se puede encontrar el archivo
+     * @throws JsonSyntaxException Cuando el archivo tiene formato incorrecto
      */
     public void setListaMonstruos() throws IOException {
+
+        // Retorna java.util.ArrayList<Monstruos.Monstruo>
+        Type tipoLista = new TypeToken<ArrayList<Monstruo>>(){}.getType();
+
         // Guarda en una variable de tipo Type (utilizada para almacenar tipos de datos)
         // un nuevo token con las caracteristicas del arraylist de tipo monstruo
         // guardando asi sus atributos para ser comparados en el formato al leer con gson
 
-        Type tipoLista = new TypeToken<ArrayList<Monstruo>>(){}.getType();
+
 
         try (FileReader fr = new FileReader(NOMBRE_ARCHIVO)) {
             // GSON acepta como argumentos el lector (fr) y el tipo de dato que tiene que leer (tipolista)
-            listaMonstruos = gson.fromJson(fr,tipoLista);
-            /**
+
+            try {
+                listaMonstruos = gson.fromJson(fr,tipoLista);
+            } catch (JsonSyntaxException e) {
+                comprobarSintaxis(fr);
+            }
+
+
+
+            /**h
              * TODO
              * Al tener una sintaxis incorrecta el gson va a explotar
              * Con el catch se puede evitar, pero al escribir algo al archivo se
@@ -104,8 +148,6 @@ public class GestorMonstruos {
              */
         } catch (JsonIOException e) {
             System.out.println("\n[!] Problema al leer el archivo!\n");
-        } catch (JsonSyntaxException e) {
-            System.out.println("\n[!] Problema en el formato del archivo!\n");
         }
     }
 
