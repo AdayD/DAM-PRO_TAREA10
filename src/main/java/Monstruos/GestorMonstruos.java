@@ -9,6 +9,7 @@ import java.util.Scanner;
 import java.util.regex.Pattern;
 
 import com.google.gson.JsonIOException;
+import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 
 import com.google.gson.Gson;
@@ -94,9 +95,17 @@ public class GestorMonstruos {
         try (FileReader fr = new FileReader(NOMBRE_ARCHIVO)) {
             // GSON acepta como argumentos el lector (fr) y el tipo de dato que tiene que leer (tipolista)
             listaMonstruos = gson.fromJson(fr,tipoLista);
-
+            /**
+             * TODO
+             * Al tener una sintaxis incorrecta el gson va a explotar
+             * Con el catch se puede evitar, pero al escribir algo al archivo se
+             * va a sobreescribir
+             *
+             */
         } catch (JsonIOException e) {
-            throw new RuntimeException(e);
+            System.out.println("\n[!] Problema al leer el archivo!\n");
+        } catch (JsonSyntaxException e) {
+            System.out.println("\n[!] Problema en el formato del archivo!\n");
         }
     }
 
