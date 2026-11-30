@@ -38,17 +38,22 @@ public class GestorMonstruos {
      * @param sc Scanner para el input
      * @return String con el nombre y la primera letra mayuscula
      */
-    private String inputUsuarioTexto(Scanner sc) {
+    private String inputUsuarioTexto(Scanner sc, boolean min) {
         StringBuilder nombre = new StringBuilder();
+        int minimoChars = 1;
+
+        if (min) {
+            minimoChars = 3;
+        }
 
         do {
             if (!nombre.isEmpty()) {
-                System.out.println("Debe de tener mas de 3 letras");
+                System.out.println("Debe de tener mas de 3 letras y no contener numeros");
             }
             System.out.print("# Introduce: ");
             nombre.append(sc.nextLine().toLowerCase());
 
-        } while(!Pattern.matches("[a-z ]{3,}",nombre.toString()));
+        } while(!Pattern.matches("[a-z ]",nombre.toString()) && nombre.length() < minimoChars);
 
         nombre.replace(0,1,Character.toString(nombre.charAt(0)).toUpperCase()); // El primer caracter a mayuscula
 
@@ -142,6 +147,26 @@ public class GestorMonstruos {
         }
     }
 
+    public void adoptarMonstruo (Scanner sc) {
+        System.out.println("ID");
+        int id = inputUsuarioNumeros(sc);
+        Monstruo monstruo = conseguirMonstruoPorID(id);
+
+        if (monstruo != null) {
+            System.out.println("\n" + monstruo + "\n");
+            System.out.println("¿Seguro que " + monstruo.getNombre() + " ha sido adoptado? (S|s)");
+            char confirmacion = inputUsuarioTexto(sc,false).toLowerCase().charAt(0);
+
+            if (confirmacion == 's') {
+                System.out.println("\nAdoptando a " + monstruo.getNombre() + " :)...");
+                listaMonstruos.remove(monstruo);
+                guardarCambios();
+            }
+
+        }
+
+    }
+
     /**
      * Utiliza conseguirMonstruoPorID para obtener la informacion de un monstruo por codigo.
      * @param sc Scanner utilizado para que el usuario introduzca el ID.
@@ -171,7 +196,7 @@ public class GestorMonstruos {
         System.out.println("\n--- Registrar un monstruo ---\n");
 
         System.out.println("\nNombre (Cancel|cancel para cancelar)");
-        String nombre = inputUsuarioTexto(sc);
+        String nombre = inputUsuarioTexto(sc,true);
 
         if (!Pattern.matches("^cancel",nombre.toLowerCase())) {
             int id;
@@ -193,10 +218,10 @@ public class GestorMonstruos {
             int edad = inputUsuarioNumeros(sc);
 
             System.out.println("\nEspecie");
-            String especie = inputUsuarioTexto(sc);
+            String especie = inputUsuarioTexto(sc,true);
 
             System.out.println("\nMotivo de rechazo");
-            String motivo = inputUsuarioTexto(sc);
+            String motivo = inputUsuarioTexto(sc,true);
 
             listaMonstruos.add(new Monstruo(id,nombre,especie,edad,motivo));
 
@@ -259,7 +284,7 @@ public class GestorMonstruos {
                 case OP_NOMBRE -> {
                     System.out.println("\nNombre:" + monstruo.getNombre() + "\n");
                     System.out.println("Nuevo nombre");
-                    monstruo.setNombre(inputUsuarioTexto(sc));
+                    monstruo.setNombre(inputUsuarioTexto(sc,true));
 
                     System.out.println("\nNuevo nombre: " + monstruo.getNombre() + "\n");
                 }
@@ -268,7 +293,7 @@ public class GestorMonstruos {
                     System.out.println("\nEspecie: " + monstruo.getEspecie() + "\n");
                     System.out.println("Nueva especie");
 
-                    monstruo.setEspecie(inputUsuarioTexto(sc));
+                    monstruo.setEspecie(inputUsuarioTexto(sc,true));
 
                     System.out.println("\nNueva especie: " + monstruo.getEspecie() + "\n");
                 }
@@ -286,7 +311,7 @@ public class GestorMonstruos {
                     System.out.println("\nMotivo de rechazo: " + monstruo.getMotivoRechazo() + "\n");
                     System.out.println("Nuevo motivo de rechazo");
 
-                    monstruo.setMotivoRechazo(inputUsuarioTexto(sc));
+                    monstruo.setMotivoRechazo(inputUsuarioTexto(sc,true));
 
                     System.out.println("\nNuevo motivo: " + monstruo.getMotivoRechazo() + "\n");
                 }
