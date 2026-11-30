@@ -14,7 +14,7 @@ public class RefugioMain {
      *
      */
     void menu () {
-        int opcion = - 1;
+
 
         final int REG_MONS = 1;
         final int VER_TODOS_MONS = 2;
@@ -22,8 +22,11 @@ public class RefugioMain {
         final int MOD_MONS = 4;
         final int ADOPTAR_MONS = 5;
         final int SALIR = 0;
+        int opcion;
 
         do {
+            opcion = - 1;
+
             System.out.println("""
                 \nREFUGIO DE MONSTRUOS INCOMPRENDIDOS
                 
@@ -36,24 +39,23 @@ public class RefugioMain {
                 """);
             System.out.print("# Selecciona una opción: ");
 
+
+
             try {
                 opcion = Integer.parseInt(sc.nextLine());
+
+                switch (opcion) {
+                    case REG_MONS -> gm.menuRegistrarMonstruo(sc);
+                    case VER_TODOS_MONS -> gm.mostrarTodos();
+                    case BUSCAR_ID_MONS -> gm.mostrarMonstruoPorID(sc);
+                    case MOD_MONS -> gm.modificarMonstruo(sc);
+                    case ADOPTAR_MONS -> gm.adoptarMonstruo(sc);
+                    case SALIR -> System.out.println("\nSaliendo...");
+                    default -> System.out.println("\n[!] La opcion no existe! \n");
+                }
+
             } catch (NumberFormatException e) {
                 System.out.println("\n[!] Introduzca números!\n");
-            }
-
-            if (opcion != -1) {
-                System.out.println("\n[!] Opción no válida.\n");
-            }
-
-
-            switch (opcion) {
-                case REG_MONS -> gm.menuRegistrarMonstruo(sc);
-                case VER_TODOS_MONS -> gm.mostrarTodos();
-                case BUSCAR_ID_MONS -> gm.mostrarMonstruoPorID(sc);
-                case MOD_MONS -> gm.modificarMonstruo(sc);
-                case ADOPTAR_MONS -> System.out.println("yay");
-                case SALIR -> System.out.println("\nSaliendo...");
             }
 
         } while (opcion != 0);
