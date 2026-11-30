@@ -134,7 +134,7 @@ public class GestorMonstruos {
             try {
                 listaMonstruos = gson.fromJson(fr,tipoLista);
             } catch (JsonSyntaxException e) {
-                comprobarSintaxis(fr);
+                comprobarSintaxis();
             }
 
 
