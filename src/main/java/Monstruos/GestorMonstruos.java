@@ -215,8 +215,8 @@ public class GestorMonstruos {
     public void adoptarMonstruo (Scanner sc) {
         mostrarTodos(true);
         System.out.println("ID");
-        Monstruo monstruo = null;
-        int id = -1;
+        Monstruo monstruo;
+        int id;
 
         do {
             id = inputUsuarioNumeros(sc);
