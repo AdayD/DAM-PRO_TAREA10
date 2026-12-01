@@ -13,8 +13,6 @@ public class RefugioMain {
      *
      */
     void menu () {
-
-
         final int REG_MONS = 1;
         final int VER_TODOS_MONS = 2;
         final int BUSCAR_ID_MONS = 3;
@@ -45,7 +43,7 @@ public class RefugioMain {
 
                 switch (opcion) {
                     case REG_MONS -> gm.menuRegistrarMonstruo(sc);
-                    case VER_TODOS_MONS -> gm.mostrarTodos();
+                    case VER_TODOS_MONS -> gm.mostrarTodos(false);
                     case BUSCAR_ID_MONS -> gm.mostrarMonstruoPorID(sc);
                     case MOD_MONS -> gm.modificarMonstruo(sc);
                     case ADOPTAR_MONS -> gm.adoptarMonstruo(sc);
@@ -61,13 +59,18 @@ public class RefugioMain {
     }
 
     void main () {
+        boolean archivoValido;
+
         try {
-            gm.setListaMonstruos();
+            archivoValido = gm.setListaMonstruos();
         } catch (IOException e) {
+            archivoValido = true; // Si el archivo no existe, es valido. Se crea uno nuevo.
             System.out.println("\n[!] El archivo [monstruos.json] no existe!");
-            System.out.println("Puede realizar sus cambios y una vez guardados sera creado\n");
+            System.out.println("Puede realizar sus cambios y una vez guarde y salga del programa se creara\n");
         }
 
-        menu();
+        if (archivoValido) {
+            menu();
+        }
     }
 }
