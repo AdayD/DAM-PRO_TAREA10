@@ -66,25 +66,35 @@ public class GestorMonstruos {
     /**
      * Utilizado para pedir input de numeros
      * @param sc Scanner para pedir input
-     * @return int del ID seleccionado
+     * @return int del ID seleccionado / -5 SI SE CANCELA!
      */
     public int inputUsuarioNumeros(Scanner sc) {
+        final int CANCELAR = -5;
         int id = -1;
 
         do {
+            System.out.println("\n[!] (c|C) para cancelar");
             System.out.print("# Introduce: ");
-            try {
-                id = Integer.parseInt(sc.nextLine());
-            } catch (NumberFormatException e) {
-                System.out.println("\n[!] Introduzca un valor numerico!\n");
-            }
-        } while (id < 0);
+
+                String input = sc.nextLine();
+                if (!Pattern.matches("[cC]$",input)){
+                    try {
+                        id = Integer.parseInt(input);
+                    } catch (NumberFormatException e) {
+                        System.out.println("\n[!] Introduzca un valor numerico!\n");
+                    }
+                } else {
+                    id = CANCELAR;
+                }
+
+
+        } while (id < 0 && id != CANCELAR);
 
         return id;
     }
 
     /**
-     * Comprueba la sintaxis del archivo y hago un intento por corregirlo
+     * Comprueba la sintaxis del archivo e imprime las entradas erroneas (puede que no acierte siempre!)
      * Utilizados recursos web:
      * baeldung.com/java-indexes-regex-pattern-matches
      * regex101.com/r/xIVLd0/1
@@ -92,23 +102,30 @@ public class GestorMonstruos {
      */
     private void comprobarSintaxis () throws IOException {
         try (BufferedReader br = new BufferedReader(new FileReader(NOMBRE_ARCHIVO))) {
-
             String line;
-            StringBuilder sb = new StringBuilder();
+
+            StringBuilder completo = new StringBuilder();
+
+            // Formato de array de monstruos en json
+            // TANTO ROLLO Y AL FINAL NI SIQUIERA COMPRUEBA SI SON ID-NOMBRE-ETC PORQUE AL CAMBIAR EL STRING DEL JSON NO DA SINTAX ERROR :D
+            // PODRIA SER PERFECTAMENTE "\\w:[expresion_dato]" :)
+
+            Pattern pattern = Pattern.compile("(\\{(\"id\":\\d+,)(\"nombre\":\"[\\w Á-Úá-ú]+\",)(\"especie\":\"[\\w Á-Úá-ú]+\",)(\"edad\":\\d+,)(\"motivoRechazo\":\"[\\w Á-Úá-ú]+\"},?))"); // .-. no tocar nunca mas
 
             while ((line = br.readLine()) != null) {
-                sb.append(line);
+                completo.append(line.strip());
             }
 
-            // https://regex101.com/r/xIVLd0/1
-            Pattern pattern = Pattern.compile("(\\{(\"id\":\\d+,)(\"nombre\":\"[\\w á-ú]+\",)(\"especie\":\"[\\w á-ú]+\",)(\"edad\":\\d+,)(\"motivoRechazo\":\"[\\w á-ú]+\"},?))"); // .-.
-            Matcher matcher = pattern.matcher(sb.toString());
+            Matcher matcher = pattern.matcher(completo.toString());
 
-            while (matcher.find()) {
-                System.out.println(matcher.group());
-            }
+            String resultado = matcher.replaceAll("");
 
-            //System.out.println(sb.toString());
+            System.out.println("\n[!] Oh oh, las siguientes entradas tienen algo mal!\n");
+            System.out.println(resultado);
+
+            System.out.println("\n[!] Porfavor, arregla el fichero para utilizar el programa");
+            System.out.println("[!] En caso de ser ] o [ lo mostrado significa que el carácter contrario no existe en el archivo.\n");
+
         }
     }
 
@@ -117,7 +134,7 @@ public class GestorMonstruos {
      * @throws IOException Cuando no se puede encontrar el archivo
      * @throws JsonSyntaxException Cuando el archivo tiene formato incorrecto
      */
-    public void setListaMonstruos() throws IOException {
+    public boolean setListaMonstruos() throws IOException {
 
         // Retorna java.util.ArrayList<Monstruos.Monstruo>
         Type tipoLista = new TypeToken<ArrayList<Monstruo>>(){}.getType();
@@ -135,34 +152,31 @@ public class GestorMonstruos {
                 listaMonstruos = gson.fromJson(fr,tipoLista);
             } catch (JsonSyntaxException e) {
                 comprobarSintaxis();
+                return false;
             }
-
-
-
-            /**h
-             * TODO
-             * Al tener una sintaxis incorrecta el gson va a explotar
-             * Con el catch se puede evitar, pero al escribir algo al archivo se
-             * va a sobreescribir
-             *
-             */
         } catch (JsonIOException e) {
             System.out.println("\n[!] Problema al leer el archivo!\n");
         }
+
+        return true;
     }
 
     /**
      * Muestra todos los registros almacenados en el ArrayList listaMonstruos
      * En caso de estar vacio muestra un mensaje
      */
-    public void mostrarTodos() {
+    public void mostrarTodos(boolean compacta) {
         if (listaMonstruos != null) {
             if (listaMonstruos.isEmpty()) {
                 System.out.println("\n[!] No se encuentran registros.\n");
             } else {
                 for (Monstruo m : listaMonstruos) {
                     System.out.println("----- Monstruo -----");
-                    System.out.println(m);
+                    if (compacta) {
+                        System.out.println(m.getInfoCompacta());
+                    } else {
+                        System.out.println(m);
+                    }
                     System.out.println("--------------------");
                 }
             }
@@ -199,23 +213,30 @@ public class GestorMonstruos {
     }
 
     public void adoptarMonstruo (Scanner sc) {
+        mostrarTodos(true);
         System.out.println("ID");
-        int id = inputUsuarioNumeros(sc);
-        Monstruo monstruo = conseguirMonstruoPorID(id);
+        Monstruo monstruo = null;
+        int id = -1;
 
-        if (monstruo != null) {
-            System.out.println("\n" + monstruo + "\n");
-            System.out.println("¿Seguro que " + monstruo.getNombre() + " ha sido adoptado? (S|s)");
-            char confirmacion = inputUsuarioTexto(sc,false).toLowerCase().charAt(0);
+        do {
+            id = inputUsuarioNumeros(sc);
+            monstruo = conseguirMonstruoPorID(id);
 
-            if (confirmacion == 's') {
-                System.out.println("\nAdoptando a " + monstruo.getNombre() + " :)...");
-                listaMonstruos.remove(monstruo);
-                guardarCambios();
+            if (monstruo != null) {
+                System.out.println("\n" + monstruo + "\n");
+                System.out.println("¿Seguro que " + monstruo.getNombre() + " ha sido adoptado? (S|s)");
+                char confirmacion = inputUsuarioTexto(sc,false).toLowerCase().charAt(0);
+
+                if (confirmacion == 's') {
+                    System.out.println("\nAdoptando a " + monstruo.getNombre() + " :)...");
+                    listaMonstruos.remove(monstruo);
+                    guardarCambios();
+                }
+
+            } else if (id != -5) {
+                System.out.println("\n[!] El ID introducido no existe!\n");
             }
-
-        }
-
+        } while (monstruo == null && id != -5);
     }
 
     /**
@@ -290,7 +311,7 @@ public class GestorMonstruos {
      * @param monstruo Objeto monstruo a modificar
      */
     private void menuModMonstruo(Scanner sc, Monstruo monstruo) {
-        System.out.println(monstruo.getInfoCompacta());
+        System.out.println("\n" + monstruo.getInfoCompacta());
 
         final int OP_ID = 1;
         final int OP_NOMBRE = 2;
