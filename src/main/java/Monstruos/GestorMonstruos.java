@@ -39,7 +39,7 @@ public class GestorMonstruos {
      * Pide retorna y comprueba el texto del usuario modificandolo para que la primera letra sea mayuscula.
      * Comprueba que el input sea de mas de 3 caracteres.
      * @param sc Scanner para el input
-     * @return String con el nombre y la primera letra mayuscula
+     * @return String con el nombre y la primera letra mayuscula, null cuando se cancela!
      */
     private String inputUsuarioTexto(Scanner sc, boolean min) {
         StringBuilder nombre = new StringBuilder();
@@ -50,11 +50,19 @@ public class GestorMonstruos {
         }
 
         do {
+
             if (!nombre.isEmpty()) {
                 System.out.println("Debe de tener mas de 3 letras y no contener numeros");
             }
+
             System.out.print("# Introduce: ");
-            nombre.append(sc.nextLine().toLowerCase());
+            String inputNombre = sc.nextLine().toLowerCase();
+
+            if (!Pattern.matches("[Cc]$",inputNombre)) {
+                nombre.append(inputNombre);
+            } else {
+                return null;
+            }
 
         } while(!Pattern.matches("[a-z ]",nombre.toString()) && nombre.length() < minimoChars);
 
@@ -142,8 +150,6 @@ public class GestorMonstruos {
         // Guarda en una variable de tipo Type (utilizada para almacenar tipos de datos)
         // un nuevo token con las caracteristicas del arraylist de tipo monstruo
         // guardando asi sus atributos para ser comparados en el formato al leer con gson
-
-
 
         try (FileReader fr = new FileReader(NOMBRE_ARCHIVO)) {
             // GSON acepta como argumentos el lector (fr) y el tipo de dato que tiene que leer (tipolista)
@@ -247,7 +253,7 @@ public class GestorMonstruos {
         System.out.println("\nID");
         int id = inputUsuarioNumeros(sc);
 
-        if (!listaMonstruos.isEmpty()) {
+        if (!listaMonstruos.isEmpty() && id != -5) {
             Monstruo m = conseguirMonstruoPorID(id);
             if (m != null) {
                 System.out.println("\n--- Monstruo seleccionado ----\n");
@@ -269,8 +275,7 @@ public class GestorMonstruos {
 
         System.out.println("\nNombre (Cancel|cancel para cancelar)");
         String nombre = inputUsuarioTexto(sc,true);
-
-        if (!Pattern.matches("^cancel",nombre.toLowerCase())) {
+        if (nombre != null) {
             int id;
 
             do {
@@ -282,7 +287,6 @@ public class GestorMonstruos {
                 if (yaExiste) {
                     System.out.println("\n[!] El ID ya existe!\n");
                 }
-
 
             } while (conseguirMonstruoPorID(id) != null);
 
@@ -299,7 +303,7 @@ public class GestorMonstruos {
 
             guardarCambios();
         } else {
-            System.out.println("\n[!] Cancelando\n");
+            System.out.println("yay");
         }
     }
 
