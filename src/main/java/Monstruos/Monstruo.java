@@ -60,7 +60,7 @@ public class Monstruo {
      * @return String con nombre e ID.
      */
     public String getInfoCompacta() {
-        return "\nNombre: " + this.nombre +
+        return "Nombre: " + this.nombre +
                 "\nID: " + this.id;
     }
 
