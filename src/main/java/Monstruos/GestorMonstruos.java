@@ -15,6 +15,12 @@ import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 
 import com.google.gson.Gson;
+/*
+    TODO
+        ADAPTAR EL USUARIO TEXTO
+        CAMBIAR EL ID PARA QUE SEA AÑADIDO CUANDO SE CREA UN USUARIO
+
+ */
 
 public class GestorMonstruos {
     private ArrayList<Monstruo> listaMonstruos = new ArrayList<>();
@@ -228,6 +234,7 @@ public class GestorMonstruos {
             id = inputUsuarioNumeros(sc);
             monstruo = conseguirMonstruoPorID(id);
 
+            // AAB1 ADAPTAR EL USUARIO TEXTO
             if (monstruo != null) {
                 System.out.println("\n" + monstruo + "\n");
                 System.out.println("¿Seguro que " + monstruo.getNombre() + " ha sido adoptado? (S|s)");
@@ -278,6 +285,7 @@ public class GestorMonstruos {
         if (nombre != null) {
             int id;
 
+            // CAMBIAR EL ID PARA QUE SEA AÑADIDO CUANDO SE CREA UN USUARIO
             do {
                 System.out.println("\nID");
 
