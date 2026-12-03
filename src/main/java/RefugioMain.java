@@ -36,8 +36,6 @@ public class RefugioMain {
                 """);
             System.out.print("# Selecciona una opción: ");
 
-
-
             try {
                 opcion = Integer.parseInt(sc.nextLine());
 
