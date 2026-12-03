@@ -13,7 +13,6 @@ import java.util.regex.Pattern;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
-
 import com.google.gson.Gson;
 
 public class GestorMonstruos {
@@ -50,6 +49,7 @@ public class GestorMonstruos {
             if (!nombre.isEmpty()) {
                 System.out.println("Tildes y ñ no seran validas / simbolos no seran validos");
             }
+
             System.out.println("\n[!] (C|c) Para cancelar");
             System.out.print("# Introduce: ");
             String inputNombre = sc.nextLine().toLowerCase();
@@ -111,10 +111,9 @@ public class GestorMonstruos {
             StringBuilder completo = new StringBuilder();
 
             // Formato de array de monstruos en json
-            // TANTO ROLLO Y AL FINAL NI SIQUIERA COMPRUEBA SI SON ID-NOMBRE-ETC PORQUE AL CAMBIAR EL STRING DEL JSON NO DA SINTAX ERROR :D
-            // PODRIA SER PERFECTAMENTE "\\w:[expresion_dato]" :)
-
-            Pattern pattern = Pattern.compile("(\\{(\"id\":\\d+,)(\"nombre\":\"[\\w Á-Úá-ú]+\",)(\"especie\":\"[\\w Á-Úá-ú]+\",)(\"edad\":\\d+,)(\"motivoRechazo\":\"[\\w Á-Úá-ú]+\"},?))"); // .-. no tocar nunca mas
+            // (STRING: DIGITO) (STRING: STRING)x2 (STRING: DIGITO) (STRING: STRING)
+            // ------id---------nombre && especie-------edad----------MotivoRechazo
+            Pattern pattern = Pattern.compile("(\\{(\"\\w+\":\\d+,)(\"\\w+\":\"[\\w Á-Úá-ú]+\",){2}(\"\\w+\":\\d+,)(\"\\w+\":\"[\\w Á-Úá-ú]+\"},?))");
 
             while ((line = br.readLine()) != null) {
                 completo.append(line.strip());
@@ -125,10 +124,12 @@ public class GestorMonstruos {
             String resultado = matcher.replaceAll("");
 
             System.out.println("\n[!] Oh oh, las siguientes entradas tienen algo mal!\n");
+            System.out.println("(En caso que el output sea ] o [ significa que el carácter contrario no existe en el archivo)\n");
+            System.out.println("ENTRADAS CON FORMATO INCORRECTO:");
             System.out.println(resultado);
 
             System.out.println("\n[!] Porfavor, arregla el fichero para utilizar el programa");
-            System.out.println("[!] En caso de ser ] o [ lo mostrado significa que el carácter contrario no existe en el archivo.\n");
+
 
         }
     }
@@ -160,8 +161,8 @@ public class GestorMonstruos {
             System.out.println("\n[!] Problema al leer el archivo!\n");
         }
 
-        // Al registrar nuevos monstruos, el ID tiene sera un numero mas grande que el ID mas grande
-        // gson.fromJson no utiliza el constructor, los añade directamente de alguna manera, entonces no se podra añadir
+        // Al registrar nuevos monstruos, el ID sera un numero mas grande que el ID mas grande
+        // gson.fromJson no utiliza el constructor, los añade directamente de alguna manera, no se podra añadir
         // al constructor para que sea if id > contador -> contador = id entonces recorro la lista y consigo el mas grande
         // La lista puede no estar ordenada, entonces la recorro toda
         if (!listaMonstruos.isEmpty()) {
@@ -186,13 +187,16 @@ public class GestorMonstruos {
             if (listaMonstruos.isEmpty()) {
                 System.out.println("\n[!] No se encuentran registros.\n");
             } else {
+
                 for (Monstruo m : listaMonstruos) {
                     System.out.println("----- Monstruo -----");
+
                     if (compacta) {
                         System.out.println(m.getInfoCompacta());
                     } else {
                         System.out.println(m);
                     }
+
                     System.out.println("--------------------");
                 }
             }
@@ -222,7 +226,6 @@ public class GestorMonstruos {
             }
 
             return coincidencia;
-
         } else {
             return null;
         }
@@ -271,12 +274,14 @@ public class GestorMonstruos {
 
             if (id != CANCELAR_NUMERO) {
                 Monstruo m = conseguirMonstruoPorID(id);
+
                 if (m != null) {
                     System.out.println("\n--- Monstruo seleccionado ----\n");
                     System.out.println(m);
                 } else {
                     System.out.println("\n[!] No han habido coincidencias!\n");
                 }
+
             }
         } else {
             System.out.println("\n[!] La lista esta vacia\n");
@@ -437,6 +442,7 @@ public class GestorMonstruos {
                     System.out.println("\n[!] No se ha encontrado el monstruo!\n");
                 }
             }
+
         } else {
             System.out.println("\n[!] La lista esta vacia!\n");
         }
