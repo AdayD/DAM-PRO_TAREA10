@@ -63,7 +63,7 @@ public class RefugioMain {
             archivoValido = gm.setListaMonstruos();
         } catch (IOException e) {
             archivoValido = true; // Si el archivo no existe, es valido. Se crea uno nuevo.
-            System.out.println("\n[!] El archivo [monstruos.json] no existe!");
+            System.out.println("\n[!] El archivo [monstruos.json] no existe! Se creara uno nuevo");
             System.out.println("Puede realizar sus cambios y una vez guarde y salga del programa se creara\n");
         }
 
