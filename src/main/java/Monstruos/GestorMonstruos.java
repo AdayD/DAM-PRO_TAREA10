@@ -27,6 +27,8 @@ public class GestorMonstruos {
     private final Gson gson = new Gson();
     private final String NOMBRE_ARCHIVO = "monstruos.json";
 
+    final int CANCELAR_NUMERO = -5;
+
     /**
      * Guarda el arraylist actual en el fichero monstruos.json
      * Sobreescribe el archivo
@@ -56,11 +58,10 @@ public class GestorMonstruos {
         }
 
         do {
-
             if (!nombre.isEmpty()) {
                 System.out.println("Debe de tener mas de 3 letras y no contener numeros");
             }
-
+            System.out.println("\n[!] (C|c) Para cancelar");
             System.out.print("# Introduce: ");
             String inputNombre = sc.nextLine().toLowerCase();
 
@@ -83,7 +84,6 @@ public class GestorMonstruos {
      * @return int del ID seleccionado / -5 SI SE CANCELA!
      */
     public int inputUsuarioNumeros(Scanner sc) {
-        final int CANCELAR = -5;
         int id = -1;
 
         do {
@@ -98,11 +98,11 @@ public class GestorMonstruos {
                         System.out.println("\n[!] Introduzca un valor numerico!\n");
                     }
                 } else {
-                    id = CANCELAR;
+                    id = CANCELAR_NUMERO;
                 }
 
 
-        } while (id < 0 && id != CANCELAR);
+        } while (id < 0 && id != CANCELAR_NUMERO);
 
         return id;
     }
@@ -168,6 +168,20 @@ public class GestorMonstruos {
             }
         } catch (JsonIOException e) {
             System.out.println("\n[!] Problema al leer el archivo!\n");
+        }
+
+        // Al registrar nuevos monstruos, el ID tiene sera un numero mas grande que el ID mas grande
+        // gson.fromJson no utiliza el constructor, los añade directamente de alguna manera, entonces no se podra añadir
+        // al constructor para que sea if id > contador -> contador = id entonces recorro la lista y consigo el mas grande
+        // La lista puede no estar ordenada, entonces la recorro toda
+        if (!listaMonstruos.isEmpty()) {
+            int maxId = 0;
+            for (Monstruo m : listaMonstruos) {
+                if (m.getId() > maxId) {
+                    maxId = m.getId();
+                }
+            }
+            Monstruo.setCont(maxId); // Si la lista esta vacia le llega 0
         }
 
         return true;
@@ -238,18 +252,20 @@ public class GestorMonstruos {
             if (monstruo != null) {
                 System.out.println("\n" + monstruo + "\n");
                 System.out.println("¿Seguro que " + monstruo.getNombre() + " ha sido adoptado? (S|s)");
-                char confirmacion = inputUsuarioTexto(sc,false).toLowerCase().charAt(0);
+                String confirmacion = inputUsuarioTexto(sc,false);
 
-                if (confirmacion == 's') {
-                    System.out.println("\nAdoptando a " + monstruo.getNombre() + " :)...");
-                    listaMonstruos.remove(monstruo);
-                    guardarCambios();
+                if (confirmacion != null) {
+                    if (confirmacion.toLowerCase().charAt(0) == 's') {
+                        System.out.println("\nAdoptando a " + monstruo.getNombre() + " :)...");
+                        listaMonstruos.remove(monstruo);
+                        guardarCambios();
+                    }
                 }
 
-            } else if (id != -5) {
+            } else if (id != CANCELAR_NUMERO) {
                 System.out.println("\n[!] El ID introducido no existe!\n");
             }
-        } while (monstruo == null && id != -5);
+        } while (monstruo == null && id != CANCELAR_NUMERO);
     }
 
     /**
@@ -260,7 +276,7 @@ public class GestorMonstruos {
         System.out.println("\nID");
         int id = inputUsuarioNumeros(sc);
 
-        if (!listaMonstruos.isEmpty() && id != -5) {
+        if (!listaMonstruos.isEmpty() && id != CANCELAR_NUMERO) {
             Monstruo m = conseguirMonstruoPorID(id);
             if (m != null) {
                 System.out.println("\n--- Monstruo seleccionado ----\n");
@@ -280,36 +296,30 @@ public class GestorMonstruos {
     public void menuRegistrarMonstruo(Scanner sc) {
         System.out.println("\n--- Registrar un monstruo ---\n");
 
-        System.out.println("\nNombre (Cancel|cancel para cancelar)");
         String nombre = inputUsuarioTexto(sc,true);
+
         if (nombre != null) {
-            int id;
+            int id = Monstruo.crearID();
 
-            // CAMBIAR EL ID PARA QUE SEA AÑADIDO CUANDO SE CREA UN USUARIO
-            do {
-                System.out.println("\nID");
-
-                id = inputUsuarioNumeros(sc);
-                boolean yaExiste = conseguirMonstruoPorID(id) != null;
-
-                if (yaExiste) {
-                    System.out.println("\n[!] El ID ya existe!\n");
-                }
-
-            } while (conseguirMonstruoPorID(id) != null);
+            if (id == 0) { id++; }
 
             System.out.println("\nEdad");
             int edad = inputUsuarioNumeros(sc);
 
-            System.out.println("\nEspecie");
-            String especie = inputUsuarioTexto(sc,true);
+            if (edad != CANCELAR_NUMERO) { // Para que se pueda cancelar en edad
+                System.out.println("\nEspecie");
+                String especie = inputUsuarioTexto(sc,true);
 
-            System.out.println("\nMotivo de rechazo");
-            String motivo = inputUsuarioTexto(sc,true);
+                if (especie != null) { // Para que se pueda cancelar en especie
+                    System.out.println("\nMotivo de rechazo");
+                    String motivo = inputUsuarioTexto(sc,true);
 
-            listaMonstruos.add(new Monstruo(id,nombre,especie,edad,motivo));
+                    listaMonstruos.add(new Monstruo(id,nombre,especie,edad,motivo));
 
-            guardarCambios();
+                    guardarCambios();
+                }
+
+            }
         } else {
             System.out.println("yay");
         }
