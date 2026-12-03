@@ -6,6 +6,7 @@ public class Monstruo {
     private String especie;
     private int edad;
     private String motivoRechazo;
+    private static int cont;
 
     public Monstruo (int id, String nombre, String especie, int edad, String motivoRechazo) {
         this.id = id;
@@ -13,6 +14,24 @@ public class Monstruo {
         this.especie = especie;
         this.edad = edad;
         this.motivoRechazo = motivoRechazo;
+    }
+
+    /**
+     *  Settea cont para que sea el ID mas grande + 1
+     *  Metodo estatico para dato estatico
+     * @param maxId El id mas grande de la lista
+     */
+
+    static public void setCont(int maxId) {
+        cont = maxId + 1;
+    }
+
+    /**
+     * Crea un nuevo ID, un numero mayor al ID mas grande -> ID: 100 / return: 101
+     * @return Numero para utilizar como ID
+     */
+    public static int crearID () {
+        return cont++;
     }
 
     public int getEdad() {
