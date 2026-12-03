@@ -15,12 +15,6 @@ import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 
 import com.google.gson.Gson;
-/*
-    TODO
-        ADAPTAR EL USUARIO TEXTO
-        CAMBIAR EL ID PARA QUE SEA AÑADIDO CUANDO SE CREA UN USUARIO
-
- */
 
 public class GestorMonstruos {
     private ArrayList<Monstruo> listaMonstruos = new ArrayList<>();
@@ -240,32 +234,34 @@ public class GestorMonstruos {
 
     public void adoptarMonstruo (Scanner sc) {
         mostrarTodos(true);
-        System.out.println("ID");
-        Monstruo monstruo;
-        int id;
 
-        do {
-            id = inputUsuarioNumeros(sc);
-            monstruo = conseguirMonstruoPorID(id);
+        if (!listaMonstruos.isEmpty()) {
+            System.out.println("ID");
+            Monstruo monstruo;
+            int id;
 
-            // AAB1 ADAPTAR EL USUARIO TEXTO
-            if (monstruo != null) {
-                System.out.println("\n" + monstruo + "\n");
-                System.out.println("¿Seguro que " + monstruo.getNombre() + " ha sido adoptado? (S|s)");
-                String confirmacion = inputUsuarioTexto(sc,false);
+            do {
+                id = inputUsuarioNumeros(sc);
+                monstruo = conseguirMonstruoPorID(id);
 
-                if (confirmacion != null) {
-                    if (confirmacion.toLowerCase().charAt(0) == 's') {
-                        System.out.println("\nAdoptando a " + monstruo.getNombre() + " :)...");
-                        listaMonstruos.remove(monstruo);
-                        guardarCambios();
+                if (monstruo != null) {
+                    System.out.println("\n" + monstruo + "\n");
+                    System.out.println("¿Seguro que " + monstruo.getNombre() + " ha sido adoptado? (S|s)");
+                    String confirmacion = inputUsuarioTexto(sc,false);
+
+                    if (confirmacion != null) {
+                        if (confirmacion.toLowerCase().charAt(0) == 's') {
+                            System.out.println("\nAdoptando a " + monstruo.getNombre() + " :)...");
+                            listaMonstruos.remove(monstruo);
+                            guardarCambios();
+                        }
                     }
-                }
 
-            } else if (id != CANCELAR_NUMERO) {
-                System.out.println("\n[!] El ID introducido no existe!\n");
-            }
-        } while (monstruo == null && id != CANCELAR_NUMERO);
+                } else if (id != CANCELAR_NUMERO) {
+                    System.out.println("\n[!] El ID introducido no existe!\n");
+                }
+            } while (monstruo == null && id != CANCELAR_NUMERO);
+        }
     }
 
     /**
@@ -273,16 +269,18 @@ public class GestorMonstruos {
      * @param sc Scanner utilizado para que el usuario introduzca el ID.
      */
     public void mostrarMonstruoPorID (Scanner sc) {
-        System.out.println("\nID");
-        int id = inputUsuarioNumeros(sc);
+        if (!listaMonstruos.isEmpty()) {
+            System.out.println("\nID");
+            int id = inputUsuarioNumeros(sc);
 
-        if (!listaMonstruos.isEmpty() && id != CANCELAR_NUMERO) {
-            Monstruo m = conseguirMonstruoPorID(id);
-            if (m != null) {
-                System.out.println("\n--- Monstruo seleccionado ----\n");
-                System.out.println(m);
-            } else {
-                System.out.println("\n[!] No han habido coincidencias!\n");
+            if (id != CANCELAR_NUMERO) {
+                Monstruo m = conseguirMonstruoPorID(id);
+                if (m != null) {
+                    System.out.println("\n--- Monstruo seleccionado ----\n");
+                    System.out.println(m);
+                } else {
+                    System.out.println("\n[!] No han habido coincidencias!\n");
+                }
             }
         } else {
             System.out.println("\n[!] La lista esta vacia\n");
@@ -320,8 +318,6 @@ public class GestorMonstruos {
                 }
 
             }
-        } else {
-            System.out.println("yay");
         }
     }
 
