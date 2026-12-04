@@ -20,7 +20,7 @@ public class GestorMonstruos {
     private final Gson gson = new Gson();
     private final String NOMBRE_ARCHIVO = "monstruos.json";
 
-    final int CANCELAR_NUMERO = -5;
+    private final int CANCELAR_OPCION_NUMERO = -5;
 
     /**
      * Guarda el arraylist actual en el fichero monstruos.json
@@ -88,11 +88,11 @@ public class GestorMonstruos {
                         System.out.println("\n[!] Introduzca un valor numerico!\n");
                     }
                 } else {
-                    id = CANCELAR_NUMERO;
+                    id = CANCELAR_OPCION_NUMERO;
                 }
 
 
-        } while (id < 0 && id != CANCELAR_NUMERO);
+        } while (id < 0 && id != CANCELAR_OPCION_NUMERO);
 
         return id;
     }
@@ -129,7 +129,6 @@ public class GestorMonstruos {
             System.out.println(resultado);
 
             System.out.println("\n[!] Porfavor, arregla el fichero para utilizar el programa");
-
 
         }
     }
@@ -256,10 +255,10 @@ public class GestorMonstruos {
                         }
                     }
 
-                } else if (id != CANCELAR_NUMERO) {
+                } else if (id != CANCELAR_OPCION_NUMERO) {
                     System.out.println("\n[!] El ID introducido no existe!\n");
                 }
-            } while (monstruo == null && id != CANCELAR_NUMERO);
+            } while (monstruo == null && id != CANCELAR_OPCION_NUMERO);
         }
     }
 
@@ -272,7 +271,7 @@ public class GestorMonstruos {
             System.out.println("\nID");
             int id = inputUsuarioNumeros(sc);
 
-            if (id != CANCELAR_NUMERO) {
+            if (id != CANCELAR_OPCION_NUMERO) {
                 Monstruo m = conseguirMonstruoPorID(id);
 
                 if (m != null) {
@@ -305,7 +304,7 @@ public class GestorMonstruos {
             System.out.println("\nEdad");
             int edad = inputUsuarioNumeros(sc);
 
-            if (edad != CANCELAR_NUMERO) { // Para que se pueda cancelar en edad
+            if (edad != CANCELAR_OPCION_NUMERO) { // Para que se pueda cancelar en edad
                 System.out.println("\nEspecie");
                 String especie = inputUsuarioTexto(sc);
 
