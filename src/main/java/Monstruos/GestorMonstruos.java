@@ -149,7 +149,6 @@ public class GestorMonstruos {
 
         try (FileReader fr = new FileReader(NOMBRE_ARCHIVO)) {
             // GSON acepta como argumentos el lector (fr) y el tipo de dato que tiene que leer (tipolista)
-
             try {
                 listaMonstruos = gson.fromJson(fr,tipoLista);
             } catch (JsonSyntaxException e) {
@@ -329,6 +328,15 @@ public class GestorMonstruos {
      * @param monstruo Objeto monstruo a modificar
      */
     private void menuModMonstruo(Scanner sc, Monstruo monstruo) {
+        /* TODO
+         *      Hay que guardar temporalmente la modificacion del monstruo a un nuevo monstruo
+         *      En caso de que el usuario quiera guardar los cambios se elimina el registro del
+         *      Monstruo seleccionado y se añade con el mismo PID, o en caso de haber cambiado el
+         *      PID hay que dejar el nuevo.
+         *      if monstruoTemporal.getPid != monstruoSel.getPid
+         */
+
+
         System.out.println("\n" + monstruo.getInfoCompacta());
 
         final int OP_ID = 1;
@@ -337,7 +345,9 @@ public class GestorMonstruos {
         final int OP_EDAD = 4;
         final int OP_RECHAZO = 5;
         final int OP_GUARDAR = 6;
+        final int OP_SALIR = 0;
         int opcion;
+        boolean cambiosGuardados = false;
 
         do {
             System.out.println("""
@@ -407,16 +417,36 @@ public class GestorMonstruos {
                 }
 
                 case OP_GUARDAR -> {
-                    System.out.println("\n[!] ¿Desea guardar los cambios? (Ss/Nn)\n");
+                    System.out.println("\n[!] ¿Desea descartar los cambios? (Ss|Nn)\n");
                     System.out.print("# Selecciona: ");
 
                     char confirmar = sc.nextLine().toLowerCase().charAt(0);
 
                     if (confirmar == 's') {
                         guardarCambios();
+                        cambiosGuardados = true;
                     }
 
                 }
+
+                case OP_SALIR -> {
+                    if (!cambiosGuardados) {
+                        char confirmar;
+                        do {
+                            System.out.println("\n[!] No ha guardado los cambios. ¿Desea guardar antes de salir? (Ss|Nn)\n");
+
+                            System.out.print("# Selecciona: ");
+                            confirmar = sc.nextLine().toLowerCase().charAt(0);
+
+                            if (confirmar == 's') {
+                                guardarCambios();
+                            }
+
+                        } while (confirmar != 's' && confirmar != 'n');
+
+                    }
+                }
+                default -> System.out.println("\n[!] La opción no es válida!º\n");
             }
 
         } while (opcion != 0);
