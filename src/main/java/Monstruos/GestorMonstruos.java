@@ -298,7 +298,7 @@ public class GestorMonstruos {
         if (nombre != null) {
             int id = Monstruo.crearID();
 
-            if (id == 0) { id++; }
+            if (id == 0) { id++; } // No permitir un id en 0
 
             System.out.println("\nEdad");
             int edad = inputUsuarioNumeros(sc);
@@ -328,16 +328,13 @@ public class GestorMonstruos {
      * @param monstruo Objeto monstruo a modificar
      */
     private void menuModMonstruo(Scanner sc, Monstruo monstruo) {
-        /* TODO
-         *      Hay que guardar temporalmente la modificacion del monstruo a un nuevo monstruo
-         *      En caso de que el usuario quiera guardar los cambios se elimina el registro del
-         *      Monstruo seleccionado y se añade con el mismo PID, o en caso de haber cambiado el
-         *      PID hay que dejar el nuevo.
-         *      if monstruoTemporal.getPid != monstruoSel.getPid
-         */
+        Monstruo temporal = new Monstruo(monstruo.getId(),
+                                        monstruo.getNombre(),
+                                        monstruo.getEspecie(),
+                                        monstruo.getEdad(),
+                                        monstruo.getMotivoRechazo());
 
-
-        System.out.println("\n" + monstruo.getInfoCompacta());
+        System.out.println("\n" + temporal.getInfoCompacta());
 
         final int OP_ID = 1;
         final int OP_NOMBRE = 2;
@@ -372,57 +369,60 @@ public class GestorMonstruos {
                     int id = inputUsuarioNumeros(sc);
 
                     if (conseguirMonstruoPorID(id) == null) { // Para comprobar que no haya otro monstruo con el mismo id
-                        monstruo.setId(id);
+                        temporal.setId(id);
                     } else {
                         System.out.println("\n[!] Ya existe un registro con ese codigo!\n");
                     }
 
-                    System.out.println("\nNuevo ID: " + monstruo.getId());
+                    System.out.println("\nNuevo ID: " + temporal.getId());
 
                 }
 
                 case OP_NOMBRE -> {
-                    System.out.println("\nNombre:" + monstruo.getNombre() + "\n");
+                    System.out.println("\nNombre:" + temporal.getNombre() + "\n");
                     System.out.println("Nuevo nombre");
-                    monstruo.setNombre(inputUsuarioTexto(sc));
+                    temporal.setNombre(inputUsuarioTexto(sc));
 
-                    System.out.println("\nNuevo nombre: " + monstruo.getNombre() + "\n");
+                    System.out.println("\nNuevo nombre: " + temporal.getNombre() + "\n");
                 }
 
                 case OP_ESPECIE -> {
-                    System.out.println("\nEspecie: " + monstruo.getEspecie() + "\n");
+                    System.out.println("\nEspecie: " + temporal.getEspecie() + "\n");
                     System.out.println("Nueva especie");
 
-                    monstruo.setEspecie(inputUsuarioTexto(sc));
+                    temporal.setEspecie(inputUsuarioTexto(sc));
 
-                    System.out.println("\nNueva especie: " + monstruo.getEspecie() + "\n");
+                    System.out.println("\nNueva especie: " + temporal.getEspecie() + "\n");
                 }
 
                 case OP_EDAD -> {
                     System.out.println("\nEdad: " + monstruo.getEdad() + "\n");
                     System.out.println("Nueva edad");
 
-                    monstruo.setEdad(inputUsuarioNumeros(sc));
+                    temporal.setEdad(inputUsuarioNumeros(sc));
 
-                    System.out.println("\nNueva edad: " + monstruo.getEdad() + "\n");
+                    System.out.println("\nNueva edad: " + temporal.getEdad() + "\n");
                 }
 
                 case OP_RECHAZO -> {
-                    System.out.println("\nMotivo de rechazo: " + monstruo.getMotivoRechazo() + "\n");
+                    System.out.println("\nMotivo de rechazo: " + temporal.getMotivoRechazo() + "\n");
                     System.out.println("Nuevo motivo de rechazo");
 
-                    monstruo.setMotivoRechazo(inputUsuarioTexto(sc));
+                    temporal.setMotivoRechazo(inputUsuarioTexto(sc));
 
-                    System.out.println("\nNuevo motivo: " + monstruo.getMotivoRechazo() + "\n");
+                    System.out.println("\nNuevo motivo: " + temporal.getMotivoRechazo() + "\n");
                 }
 
                 case OP_GUARDAR -> {
-                    System.out.println("\n[!] ¿Desea descartar los cambios? (Ss|Nn)\n");
+                    System.out.println("\n[!] ¿Desea guardar los cambios? (Ss|Nn)\n");
                     System.out.print("# Selecciona: ");
 
                     char confirmar = sc.nextLine().toLowerCase().charAt(0);
 
                     if (confirmar == 's') {
+                        listaMonstruos.remove(monstruo);
+                        listaMonstruos.add(temporal);
+
                         guardarCambios();
                         cambiosGuardados = true;
                     }
@@ -439,6 +439,8 @@ public class GestorMonstruos {
                             confirmar = sc.nextLine().toLowerCase().charAt(0);
 
                             if (confirmar == 's') {
+                                listaMonstruos.remove(monstruo);
+                                listaMonstruos.add(temporal);
                                 guardarCambios();
                             }
 
