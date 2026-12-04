@@ -7,11 +7,6 @@ public class RefugioMain {
     private final Scanner sc = new Scanner(System.in);
     private final GestorMonstruos gm = new GestorMonstruos();
 
-    /**
-     * Menú principal de la aplicación.
-     * Utiliza los métodos:
-     *
-     */
     void menu () {
         final int REG_MONS = 1;
         final int VER_TODOS_MONS = 2;
